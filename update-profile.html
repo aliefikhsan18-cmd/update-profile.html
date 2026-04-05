@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Update Profile</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border: 1.5px solid #dde3ea;
+      border-radius: 20px;
+      padding: 40px;
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    /* ════════════════════════
+       LEFT — Form
+    ════════════════════════ */
+    .form-side {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 8px; }
+
+    .field label {
+      font-size: .9375rem;
+      font-weight: 600;
+      color: #222;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 11px 16px;
+      border: 1.5px solid #ccc;
+      border-radius: 8px;
+      font-size: .9375rem;
+      color: #333;
+      outline: none;
+      background: #fff;
+      transition: border-color .2s;
+    }
+
+    .input-wrap input::placeholder { color: #bbb; }
+    .input-wrap input:focus { border-color: #555; }
+
+    /* Error state */
+    .field.error .input-wrap input { border-color: #e03e3e; }
+    .error-msg {
+      display: none;
+      font-size: .8125rem;
+      color: #e03e3e;
+      margin-top: -4px;
+    }
+    .field.error .error-msg { display: block; }
+
+    /* Password toggle eye */
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #888;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      transition: color .2s;
+    }
+    .eye-btn:hover { color: #333; }
+    .eye-btn svg { width: 18px; height: 18px; }
+
+    input[type="password"] { padding-right: 42px; }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      background: #1e2d3b;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background .2s;
+    }
+    .btn-submit:hover { background: #2d3f50; }
+
+    /* ════════════════════════
+       RIGHT — Profile Completeness
+    ════════════════════════ */
+    .profile-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Circular progress */
+    .circle-wrap {
+      position: relative;
+      width: 120px;
+      height: 120px;
+    }
+
+    .circle-wrap svg {
+      width: 120px;
+      height: 120px;
+      transform: rotate(-90deg);
+    }
+
+    .circle-bg {
+      fill: none;
+      stroke: #e8e8e8;
+      stroke-width: 8;
+    }
+
+    .circle-progress {
+      fill: none;
+      stroke: #1e2d3b;
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 314;
+      stroke-dashoffset: 110; /* 314 * (1 - 0.65) ≈ 110 */
+      transition: stroke-dashoffset .6s ease;
+    }
+
+    .circle-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #1e2d3b;
+    }
+
+    .completeness-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #222;
+      text-align: center;
+    }
+
+    /* Checklist */
+    .checklist {
+      background: #f5f7f9;
+      border: 1px solid #e0e6ec;
+      border-radius: 12px;
+      padding: 20px 24px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      font-size: .875rem;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-item.done {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+    .check-item::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .check-item.done::before { background: #aaa; }
+    .check-item.todo::before { background: #1e2d3b; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .card {
+        grid-template-columns: 1fr;
+        padding: 28px 20px;
+        gap: 32px;
+      }
+      .profile-side { order: -1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+
+    <!-- ── LEFT: Form ── -->
+    <div class="form-side">
+
+      <!-- Full Name -->
+      <div class="field" id="fieldName">
+        <label for="fullName">Full Name</label>
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="fullName"
+            placeholder="What should we call you?"
+          />
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="field error" id="fieldEmail">
+        <label for="email">Email</label>
+        <div class="input-wrap">
+          <input
+            type="email"
+            id="email"
+            value="john@doe.com"
+          />
+        </div>
+        <span class="error-msg">Email is already taken</span>
+      </div>
+
+      <!-- Password -->
+      <div class="field" id="fieldPassword">
+        <label for="password">Enter Password</label>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="password"
+            value="xxxxxxxx"
+          />
+          <button class="eye-btn" onclick="togglePass('password', this)" aria-label="Show password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="field" id="fieldConfirm">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="confirmPassword"
+            value="xxxxxxxx"
+          />
+          <button class="eye-btn" onclick="togglePass('confirmPassword', this)" aria-label="Show password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-submit">Update Profile</button>
+
+    </div>
+
+    <!-- ── RIGHT: Profile Completeness ── -->
+    <div class="profile-side">
+
+      <!-- Circular progress -->
+      <div class="circle-wrap">
+        <svg viewBox="0 0 120 120">
+          <circle class="circle-bg" cx="60" cy="60" r="50"/>
+          <circle class="circle-progress" cx="60" cy="60" r="50"/>
+        </svg>
+        <div class="circle-label">65%</div>
+      </div>
+
+      <div class="completeness-title">Profile Completeness</div>
+
+      <!-- Checklist -->
+      <div class="checklist">
+        <div class="check-item done">Create Account</div>
+        <div class="check-item done">Update Roadmap Progress</div>
+        <div class="check-item done">Setup Public Profile</div>
+        <div class="check-item todo">Complete your first project</div>
+        <div class="check-item todo">Invite your Friends</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    function togglePass(id, btn) {
+      const input = document.getElementById(id);
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+
+      // Ganti icon eye
+      btn.innerHTML = isHidden
+        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+             <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+             <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+             <line x1="1" y1="1" x2="23" y2="23"/>
+           </svg>`
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+             <circle cx="12" cy="12" r="3"/>
+           </svg>`;
+    }
+  </script>
+
+</body>
+</html>
